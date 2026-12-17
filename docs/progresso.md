@@ -25,7 +25,7 @@
 | 20 · Calendário, PWA instalável e Web Push (MEL-023) | ✅ Publicado em produção e liberado para todos | 2026-10-22 | `prompt20/push` (PR #21, com A, B e C) |
 | 21 · Microinterações (MOTION) | ✅ Publicado em produção e liberado para todos | 2026-10-23 | `prompt21/motion` (PR #23) |
 | 22 · Revisão final (segurança, notificações, melhorias, limpeza de flags) | ✅ Publicado em produção — previsto após o merge | 2026-10-26 | `prompt22/docs` (PR único com os 7) |
-| Correção · Cliente não cancelava a reserva em Meus agendamentos | 🟡 Na staging, aguardando aceite | 2026-12-17 | `fix/cancelar-reserva-cliente` |
+| Correção · Cliente não cancelava a reserva em Meus agendamentos | ✅ Publicado em produção — previsto após o merge | 2026-12-17 | `fix/cancelar-reserva-cliente` |
 
 ## Ambientes
 
@@ -1053,7 +1053,7 @@ A seção "Status em 2026-10-24" acima ficou como histórico; o PR 5 foi conclu�
 
 **Pendências:**
 - [x] `fix/cancelar-reserva-cliente` enviada para a `staging` (autorizado pelo dono em 2026-12-17).
-- [ ] Teste de aceite do dono na staging: cliente comum cancela a própria reserva futura em Meus agendamentos.
-- [ ] PR para a `main` e merge: só com autorização do dono, fora da janela sex 20h–sáb 21h.
+- [x] Teste de aceite do dono na staging ✅ em 2026-12-17: cliente comum reservou e cancelou em Meus agendamentos, o toast apareceu e o horário voltou a ficar livre.
+- [x] PR para a `main` (squash): merge autorizado pelo dono em 2026-12-17 (quinta, fora da janela sex 20h–sáb 21h), se todos os checks passarem.
 
 **Produção:** publicado em produção — previsto após o merge. Sem migração e sem variável nova.
