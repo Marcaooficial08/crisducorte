@@ -25,6 +25,7 @@
 | 20 · Calendário, PWA instalável e Web Push (MEL-023) | ✅ Publicado em produção e liberado para todos | 2026-10-22 | `prompt20/push` (PR #21, com A, B e C) |
 | 21 · Microinterações (MOTION) | ✅ Publicado em produção e liberado para todos | 2026-10-23 | `prompt21/motion` (PR #23) |
 | 22 · Revisão final (segurança, notificações, melhorias, limpeza de flags) | ✅ Publicado em produção — previsto após o merge | 2026-10-26 | `prompt22/docs` (PR único com os 7) |
+| Correção · Cliente não cancelava a reserva em Meus agendamentos | ✅ Publicado em produção — previsto após o merge | 2026-12-17 | `fix/cancelar-reserva-cliente` |
 
 ## Ambientes
 
@@ -1035,3 +1036,24 @@ A seção "Status em 2026-10-24" acima ficou como histórico; o PR 5 foi conclu�
 - [ ] Tarefas do dono fora do código (ver o plano do Prompt 22): senha do banco de produção, revisão jurídica da Política, `GOOGLE_CLIENT_SECRET` "Needs Attention", projeto de dev travado no Supabase, logs da Vercel de 23/10 13:58.
 
 **Produção:** publicado em produção — previsto após o merge (PR único com os 7, segunda 2026-10-26, fora da janela sex 20h–sáb 21h). Sem migração. Nenhuma variável da Vercel alterada por este PR; as flags removidas podem ser apagadas depois pelo dono (ver `docs/operacao.md`).
+
+## Correção · Cliente não cancelava a reserva em Meus agendamentos
+
+**Sintoma (produção):** em `/bookings` → cartão → "Cancelar Reserva" → "Confirmar", nada acontecia. O admin cancelava pelo `/adm`, que usa outra action (`adminCancelBooking`). No banco de produção, o último cancelamento de cliente (`byAdmin=false`) foi em 2026-10-23; depois disso, só do admin.
+
+**Causa:** o Prompt 22 (PR #24, 2026-10-26) passou a exportar `CANCEL_ERRORS` (um objeto) de `app/_actions/cancel-booking.ts`. Um arquivo `"use server"` só pode exportar funções async: em produção, o Next recusava o arquivo ao rodar a action (`A "use server" file can only export async functions, found object.`), e a resposta era 500. O build e o Vitest não acusam isso. Afetava todos que cancelam pelo `BookingItem`, inclusive o admin. O Prompt 21 não tem relação.
+
+**Feito:**
+- `CANCEL_ERRORS` movido para `app/_lib/cancel-errors.ts` (mesmo padrão de `booking-errors.ts`). A action passa a exportar só `cancelBooking`.
+- `app/_actions/use-server-exports.test.ts` (unit): varre os arquivos `"use server"` de `app/` e falha se algum exportar algo que não seja função async. Conferido: falha no código antigo.
+- `e2e/cancelar-reserva.spec.ts` (novo): o cliente reserva o sábado às 10:30 pela home, cancela em Meus agendamentos (toast, cartão some, `byAdmin=false`) e o horário volta a ficar livre na home. O admin cancela a própria reserva pelo `BookingItem`. Na reserva passada, o cartão "Finalizado" fica com "Cancelar Reserva" desabilitado.
+- Integração (`cancellation.int.test.ts`): cobre "cliente não cancela reserva de outro" e "cliente não cancela reserva passada", chamando `cancelBooking` direto. A reserva continua no banco e nada é gravado.
+
+**Validação (2026-12-17):** `tsc` ✅ · lint ✅ · unit 319 ✅ · integração 87 ✅ · build ✅ · e2e 71 ✅.
+
+**Pendências:**
+- [x] `fix/cancelar-reserva-cliente` enviada para a `staging` (autorizado pelo dono em 2026-12-17).
+- [x] Teste de aceite do dono na staging ✅ em 2026-12-17: cliente comum reservou e cancelou em Meus agendamentos, o toast apareceu e o horário voltou a ficar livre.
+- [x] PR para a `main` (squash): merge autorizado pelo dono em 2026-12-17 (quinta, fora da janela sex 20h–sáb 21h), se todos os checks passarem.
+
+**Produção:** publicado em produção — previsto após o merge. Sem migração e sem variável nova.

@@ -9,16 +9,9 @@ import { AuthError, SessionUser, assertUser } from "../_lib/auth-guards";
 import { RATE_LIMIT_MESSAGE, checkRateLimit } from "../_lib/rate-limit";
 import { runInBackground } from "../_lib/notifications/background";
 import { loadBookingSnapshot, notifyBookingCancelled } from "../_lib/notifications/notify";
+import { CANCEL_ERRORS } from "../_lib/cancel-errors";
 
 type CancelResult = { success: boolean; error?: string };
-
-export const CANCEL_ERRORS = {
-  UNAUTHENTICATED: "Faça login para cancelar.",
-  INVALID: "Reserva inválida.",
-  NOT_FOUND: "Reserva não encontrada.",
-  FORBIDDEN: "Sem permissão para cancelar esta reserva.",
-  PAST: "Essa reserva já passou e não pode ser cancelada.",
-} as const;
 
 const bookingIdSchema = z.string().min(1).max(64);
 

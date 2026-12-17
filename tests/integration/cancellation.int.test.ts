@@ -11,6 +11,7 @@ import { db } from "@/app/_lib/prisma";
 import { resetRateLimit } from "@/app/_lib/rate-limit";
 import { getBookingMetrics } from "@/app/_lib/metrics";
 import { cancelBooking } from "@/app/_actions/cancel-booking";
+import { CANCEL_ERRORS } from "@/app/_lib/cancel-errors";
 import { FIXTURES, resetDatabase, seedFixtures } from "../setup/fixtures";
 
 const { barbershop, service, clienteA, clienteB, admin } = FIXTURES;
@@ -27,7 +28,7 @@ const as = <T>(user: Parameters<typeof sessionOf>[0], fn: () => Promise<T>, isAd
   return fn();
 };
 
-const createBooking = (data: { userId?: string | null; source?: "CLIENT" | "MANUAL"; customerName?: string } = {}) =>
+const createBooking = (data: { userId?: string | null; source?: "CLIENT" | "MANUAL"; customerName?: string; date?: Date } = {}) =>
   db.booking.create({
     data: { barbershopId: barbershop.id, serviceId: service.id, date: slot, userId: clienteA.id, ...data },
   });
@@ -70,12 +71,24 @@ describe("registro de cancelamento (banco real)", () => {
     expect(rows[0]).toMatchObject({ bookingId: booking.id, byAdmin: true, source: "MANUAL" });
   });
 
-  it("cancelamento recusado não grava nada", async () => {
+  it("cliente não cancela reserva de outro: recusado e não grava nada", async () => {
     const booking = await createBooking();
 
     await expect(as(clienteB, () => cancelBooking(booking.id))).resolves.toEqual({
       success: false,
-      error: "Sem permissão para cancelar esta reserva.",
+      error: CANCEL_ERRORS.FORBIDDEN,
+    });
+
+    expect(await db.booking.count()).toBe(1);
+    expect(await db.bookingCancellation.count()).toBe(0);
+  });
+
+  it("cliente não cancela reserva passada: continua no banco e não grava nada", async () => {
+    const booking = await createBooking({ date: new Date("2020-01-03T13:30:00.000Z") });
+
+    await expect(as(clienteA, () => cancelBooking(booking.id))).resolves.toEqual({
+      success: false,
+      error: CANCEL_ERRORS.PAST,
     });
 
     expect(await db.booking.count()).toBe(1);
