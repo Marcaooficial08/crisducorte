@@ -25,7 +25,8 @@ vi.mock("@/app/_lib/prisma", () => ({
   },
 }));
 
-import { CANCEL_ERRORS, cancelBooking } from "./cancel-booking";
+import { cancelBooking } from "./cancel-booking";
+import { CANCEL_ERRORS } from "@/app/_lib/cancel-errors";
 import { resetRateLimit } from "@/app/_lib/rate-limit";
 
 const sessionOf = (id: string, isAdmin = false) => ({
